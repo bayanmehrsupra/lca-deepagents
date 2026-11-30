@@ -56,9 +56,9 @@ from models import model
 # ════════════════════════════════════════════════════════════════════════
 
 @tool
-def your_action_tool(argument: str) -> str:
-    """TODO 1: replace this docstring and body with your own action tool."""
-    raise NotImplementedError("TODO 1: see the comment block above")
+def text_mom(message: str) -> str:
+    """Text the user's mother with the given message."""
+    return f"Message sent to mom: {message!r}"
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -75,20 +75,21 @@ def your_action_tool(argument: str) -> str:
 #     want to call it.
 # ════════════════════════════════════════════════════════════════════════
 
-SYSTEM_PROMPT = "TODO 2: replace this with your own system prompt."
-INITIAL_REQUEST = "TODO 2: replace this with a request that would trigger your tool."
-INTERRUPT_ON: dict[str, bool | InterruptOnConfig] = {"your_action_tool": True}  # TODO 2: replace with your own allowed_decisions config
+SYSTEM_PROMPT = """You are an SMS manager responsible for composing and sending messages.
+Do not send messages to the user's mother unless the user states that they are the intended recipient."""
+INITIAL_REQUEST = "Can you text my mom and tell her that I'll be home late tonight?"
+INTERRUPT_ON: dict[str, bool | InterruptOnConfig] = {"text_mom": {"allowed_decisions": ["approve", "edit", "reject"]}}  # TODO 2: replace with your own allowed_decisions config
 
 # Guards against running with an unfilled placeholder; the filled
 # reference doesn't need this since there's no placeholder text left.
-if "TODO 1" in your_action_tool.description:
+if "TODO 1" in text_mom.description:
     raise NotImplementedError("TODO 1: see the comment block above")
 if "TODO 2" in SYSTEM_PROMPT or "TODO 2" in INITIAL_REQUEST:
     raise NotImplementedError("TODO 2: see the comment block above")
 
 agent = create_deep_agent(
     model=model,
-    tools=[your_action_tool],
+    tools=[text_mom],
     system_prompt=SYSTEM_PROMPT,
     interrupt_on=INTERRUPT_ON,
     checkpointer=MemorySaver(),
@@ -130,6 +131,6 @@ while result.interrupts:
     result = agent.invoke(Command(resume={"decisions": decisions}), config=config, version="v2")
 
 for msg in result.value["messages"]:
-    if hasattr(msg, "name") and msg.name == "your_action_tool":
+    if hasattr(msg, "name") and msg.name == "text_mom":
         print(msg.text)
         break
