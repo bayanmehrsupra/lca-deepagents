@@ -48,8 +48,8 @@ agent = create_deep_agent(
 #     thread_a = {"configurable": {"thread_id": "my-thread-a"}}
 # ════════════════════════════════════════════════════════════════════════
 
-thread_a = None  # TODO 1: replace with your own thread config
-thread_b = None  # TODO 1: replace with your own thread config
+thread_a = {"configurable": {"thread_id": "thread-a"}}  # TODO 1: replace with your own thread config
+thread_b = {"configurable": {"thread_id": "thread-b"}}  # TODO 1: replace with your own thread config
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -76,9 +76,44 @@ thread_b = None  # TODO 1: replace with your own thread config
 #   )
 # ════════════════════════════════════════════════════════════════════════
 
-def run_scenario():
-    """TODO 2: run the multi-turn, multi-thread scenario described above."""
-    raise NotImplementedError("TODO 2: see the comment block above")
+def print_response(agent_name: str, config: dict, text: str) -> None:
+    """Label a reply with the agent that produced it and the thread it wrote to."""
+    thread_id = config["configurable"]["thread_id"]
+    print(f"\n[{agent_name} | thread_id={thread_id}]")
+    print(text)
 
+
+def run_scenario():
+  """TODO 2: run the multi-turn, multi-thread scenario described above."""
+  result = agent.invoke(
+    {"messages": [{"role": "user", "content": "Next year, I hope to complete a half marathon."}]},
+    config=thread_a,
+  )
+  print_response("agent", thread_a, result["messages"][-1].text)
+  result = agent.invoke(
+    {"messages": [{"role": "user", "content": "What is my goal for next year?"}]},
+    config=thread_a,
+  )
+  print_response("agent", thread_a, result["messages"][-1].text)
+  result = agent.invoke(
+    {"messages": [{"role": "user", "content": "What is my goal for next year?"}]},
+    config=thread_b,
+  )
+  print_response("agent", thread_b, result["messages"][-1].text)
+
+agent_2 = create_deep_agent(
+  model=model,
+  checkpointer=MemorySaver(),
+)
+
+def run_scenario_2():
+  """Ask a new agent with a new checkpointer the same question on thread_a's thread_id."""
+  result = agent_2.invoke(
+  {"messages": [{"role": "user", "content": "What is my goal for next year?"}]},
+  config=thread_a,
+  )
+  print_response("agent_2", thread_a, result["messages"][-1].text)
 
 run_scenario()
+run_scenario_2()
+
