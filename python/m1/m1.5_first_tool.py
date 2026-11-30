@@ -18,7 +18,7 @@ agent = create_deep_agent(
 )
 
 result = agent.invoke(
-    {"messages": [{"role": "user", "content": "Roll a 20-sided die for me."}]}
+    {"messages": [{"role": "user", "content": "Roll a 100-sided die for me."}]}
 )
 
 for message in result["messages"]:

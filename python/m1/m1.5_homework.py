@@ -50,10 +50,19 @@ from models import model
 #       ...
 # ════════════════════════════════════════════════════════════════════════
 
+database = {
+  "apples": "A fruit that is red and round.",
+  "bananas": "A fruit that is yellow and curved.",
+  "cherries": "A fruit that is red and small.",
+  "dates": "A fruit that is brown and soft.",
+  "elderberries": "A fruit that is purple and large.",
+  "figs": "A fruit that is brown and sticky.",
+}
+
 @tool
 def your_custom_tool(query: str) -> str:
-    """TODO 1: replace this docstring and body with your own tool."""
-    raise NotImplementedError("TODO 1: see the comment block above")
+    """Lookup information about certain fruits."""
+    return database.get(query, "No information found for that topic.")
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -65,7 +74,7 @@ def your_custom_tool(query: str) -> str:
 # read_sql.
 # ════════════════════════════════════════════════════════════════════════
 
-SYSTEM_PROMPT = """TODO 2: replace this with your own system prompt."""
+SYSTEM_PROMPT = """You are a helper who looks up information about whatever the user asks about. Only use information from the database in your response."""
 
 # Guards against running with an unfilled placeholder; the filled
 # reference doesn't need this since there's no placeholder text left.
@@ -81,8 +90,8 @@ agent = create_deep_agent(
     system_prompt=SYSTEM_PROMPT,
 )
 
-result = agent.invoke(
-    {"messages": [{"role": "user", "content": "Ask your agent a question that needs your tool."}]}
-)
-
-print(result["messages"][-1].text)
+for fruit in database.keys():
+  result = agent.invoke(
+    {"messages": [{"role": "user", "content": f"What can you tell me about {fruit}?."}]}
+  )
+  print(f"Fruit: {fruit} - {result['messages'][-1].text}")

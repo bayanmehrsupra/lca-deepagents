@@ -60,7 +60,15 @@ from models import model
 async def build_tools():
     """TODO 1: build a MultiServerMCPClient, fetch its tools, filter them,
     and return the filtered list."""
-    raise NotImplementedError("TODO 1: see the comment block above")
+    client = MultiServerMCPClient({
+        "X Docs": {
+            "transport": "streamable_http",
+            "url": "https://docs.x.com/mcp",
+        }
+    })
+    tools = await client.get_tools()
+    ALLOWED = {"ask_wiki_question"}
+    return [t for t in tools if t.name in ALLOWED]
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -68,7 +76,7 @@ async def build_tools():
 # not Lab 1's "what is MCP..." question.
 # ════════════════════════════════════════════════════════════════════════
 
-QUESTION = "TODO 2: replace with a question that puts your chosen tool(s) to work."
+QUESTION = "Tell me about Nutlope's 'hallmark' repository on GitHub."
 
 
 async def main():
