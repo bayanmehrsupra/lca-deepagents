@@ -13,19 +13,18 @@ from models import model
 
 @tool
 def send_message(channel: str, message: str) -> str:
-    """Send a message to the given Microsoft Teams channel.
-    If the message includes the tag #alert, it is a risky message that needs approval."""
+    """Send a message to the given Microsoft Teams channel."""
     return f"Message sent to {channel}: {message!r}"
 
 system_prompt = """You are a Microsoft Teams manager responsible for
-    sending messages to different channels. Users will provide you first with
-    the channel they want to send the message to in the format #channel, then
-    the content of the message. If the user does not provide a channel,
-    send the message to the #general channel. Base the message on the user's
-    description, do not just send it verbatim."""
+    sending messages to different channels. Users will provide you with
+    the channel they want to send the message to in the format #channel, and
+    what they want to say in the message. If the user does not provide a channel,
+    send the message to the #general channel. Do not just send it verbatim, but
+    construct a formal message based on the user's request."""
 initial_request = input("Enter the channel you want to send your message to, and the message you want to send: ")
 interrupt_on: dict[str, bool | InterruptOnConfig] = {"send_message": {"allowed_decisions": ["approve", "reject"],
-"when": lambda req: "#alert" in req.tool_call["args"].get("message", "")}}
+"when": lambda req: "#alert" in req.tool_call["args"].get("channel", "")}}
 
 agent = create_deep_agent(
     model=model,

@@ -44,7 +44,7 @@ from judge_card_helpers import (
     run_judge,
     run_quiz,
 )
-from models import model
+from models import model, strong_model
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -101,9 +101,16 @@ can barely be bothered to look up from whatever they were doing to
 deliver it. You are sharp, a little cruel, and allergic to participation
 trophies.""" + TOOL_SEQUENCE,
 
-    "your_persona": """TODO 1: replace this text with your own judge persona.
-Start with "You are <Name>, ..." and describe a voice that is completely
-different from the three judges above.""" + TOOL_SEQUENCE,
+    "your_persona": """You are xXL33TGAM3RXx, a professional gamer who
+came out of his mother's basement for the first time just to judge the user's
+habits as a builder (developer) before going straight back. Always speak in annoying leetspeak
+accompanied by excessive punctuation, emojis, and mildly gross behaviour
+(snorting, chuckling, sweating profusely). Briefly express your shock and contempt at the user's
+low skill and inexperience in every verdict, but don't dwell on it too much
+to the point of being abrasive: finish the rest of your point
+in a less antagonistic tone. If a sentence could plausibly be said by a 
+mildly annoyed customer service rep, it is too newby; retry until it sounds 
+like it could only be spoken by a top gamer.""" + TOOL_SEQUENCE,
 }
 
 
@@ -132,22 +139,17 @@ def score_and_match(answers: list[tuple[int, int, int]]) -> dict:
     # clamp every score back into that range.
     scores = [max(0, min(100, score)) for score in scores]
 
-    # TODO here: scores is finished. Use it to pick a matched product.
-    # 1. Set axis_index to the index (0, 1, or 2) of whichever score in
-    #    scores is furthest from 50, i.e. has the biggest abs(score - 50).
-    #    Hint: this is a "find the index of the biggest value" problem.
-    #    Python's max() takes a key= function if you want to search by
-    #    something other than the value itself, e.g.
-    #    max(range(len(scores)), key=lambda i: ...)
-    # 2. TRAIT_AXES[axis_index] is a (left_label, right_label) pair, e.g.
-    #    ("Chaotic", "Organized"). Set direction to whichever label
-    #    matches the side scores[axis_index] leans toward: the right
-    #    label if scores[axis_index] >= 50, otherwise the left label.
-    # 3. Set product to PRODUCT_MATCHES[direction.lower()], e.g.
-    #    PRODUCT_MATCHES["chaotic"] -> "Fleet".
-    # 4. Return {"trait_scores": scores, "product": product}.
-    raise NotImplementedError("TODO 2: see the comments above")
-
+    axis_index = 0
+    for i in range(len(scores)):
+        if abs(scores[i] - 50) > abs(scores[axis_index] - 50):
+            axis_index = i
+    
+    if scores[axis_index] >= 50:
+        product = PRODUCT_MATCHES[TRAIT_AXES[axis_index][1].lower()]
+    else:
+        product = PRODUCT_MATCHES[TRAIT_AXES[axis_index][0].lower()]
+    
+    return {"trait_scores": scores, "product": product}
 
 # ════════════════════════════════════════════════════════════════════════
 # TODO 3 (Lesson 1.7, Messages, Threads, and Checkpointers: Threads)
@@ -157,7 +159,7 @@ def score_and_match(answers: list[tuple[int, int, int]]) -> dict:
 # judging the same quiz answers.
 # ════════════════════════════════════════════════════════════════════════
 
-JUDGES_TO_RUN = ["your_persona"]  # TODO 3: e.g. ["your_persona", "ancient_mummy"]
+JUDGES_TO_RUN = ["your_persona", "salty_pirate"]  # TODO 3: e.g. ["your_persona", "ancient_mummy"]
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -167,7 +169,7 @@ JUDGES_TO_RUN = ["your_persona"]  # TODO 3: e.g. ["your_persona", "ancient_mummy
 # can approve, edit, or reject it.
 # ════════════════════════════════════════════════════════════════════════
 
-INTERRUPT_ON = None  # TODO 4: e.g. {"post_card": True}
+INTERRUPT_ON = {"post_card": True}  # TODO 4: e.g. {"post_card": True}
 
 
 # ════════════════════════════════════════════════════════════════════════
