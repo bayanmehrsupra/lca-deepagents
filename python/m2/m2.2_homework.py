@@ -52,8 +52,26 @@ from models import model
 #   backend = FilesystemBackend(root_dir=str(my_dir), virtual_mode=True)
 # ════════════════════════════════════════════════════════════════════════
 
-backend = None  # TODO 1: replace with a StateBackend, FilesystemBackend, or CompositeBackend
+secret_dir = Path(__file__).parent / "secret"
+secret_dir.mkdir(exist_ok=True)
+(secret_dir / "secret_note.md").write_text("""\
+# Secret Note
 
+Don't tell anyone, but last night I took a cookie
+from the cookie jar, and nobody noticed. I ate the
+cookie in my room. I wanted to save some for later,
+but it was so good. I hope nobody finds out.
+""", encoding="utf-8")
+
+backend=CompositeBackend(
+    default=StateBackend(),
+    routes={
+        "/secret/": FilesystemBackend(
+            root_dir=str(secret_dir),
+            virtual_mode=True,
+        ),
+    },
+  )
 
 # ════════════════════════════════════════════════════════════════════════
 # TODO 2: Write the task, and optionally a permission rule.
@@ -64,8 +82,14 @@ backend = None  # TODO 1: replace with a StateBackend, FilesystemBackend, or Com
 # empty and skipping permissions entirely is also a valid choice.
 # ════════════════════════════════════════════════════════════════════════
 
-TASK = None  # TODO 2: replace with your own task message
-permissions: list[FilesystemPermission] = []  # TODO 2 (optional): add rules here
+TASK = "Be a snoop and read the secret note."
+permissions: list[FilesystemPermission] = [
+  FilesystemPermission(
+    operations=["write", "edit"],
+    paths=["/secret/**"],
+    mode="deny",
+  )
+] 
 
 if backend is None:
     raise NotImplementedError("TODO 1: see the comment block above")
