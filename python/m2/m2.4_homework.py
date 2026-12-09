@@ -77,7 +77,8 @@ def query_chinook(sql: str) -> str:
 # single-query question is a perfectly fine answer too.
 # ════════════════════════════════════════════════════════════════════════
 
-TASK = None  # TODO 1: replace with your own question
+TASK = """Which artist is best selling, and which country has the most purchases of their work?
+Each answer depends on the result of the previous query."""  # TODO 1: replace with your own question
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -91,7 +92,11 @@ TASK = None  # TODO 1: replace with your own question
 # ════════════════════════════════════════════════════════════════════════
 
 def eval_answer(answer_text: str) -> None:
-    raise NotImplementedError("TODO 2: see the comment block above")
+    result = agent.invoke(
+        {"messages": [{"role": "user", "content": "Is the answer Iron Maiden, with the most purchases in the USA?"}]},
+        config = {"configurable": {"thread_id": str(uuid.uuid4())}},
+    )
+    print(result["messages"][-1].text)
 
 
 if TASK is None:
