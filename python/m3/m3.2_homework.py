@@ -36,9 +36,11 @@ from deepagents.backends.filesystem import FilesystemBackend
 
 from models import model
 
+from textwrap import dedent
+
 # This name becomes the skill's directory name. It must exactly match the
 # `name:` field you write in the frontmatter inside build_skill_md() below.
-SKILL_NAME = "your-skill-name"
+SKILL_NAME = "generate-special-number"
 REFERENCE_PATH = f"/skills/{SKILL_NAME}/reference.md"
 
 
@@ -70,7 +72,17 @@ REFERENCE_PATH = f"/skills/{SKILL_NAME}/reference.md"
 
 def build_skill_md() -> str:
     """TODO 1: return your own SKILL.md content as a string."""
-    raise NotImplementedError("TODO 1: see the comment block above")
+    return dedent("""\
+    ---
+    name: generate-special-number
+    description: Use when the user wants to generate one of their special numbers.
+    ---
+
+    # Generate Special Number
+
+    Read reference.md, where there is a definition of a set of numbers called "special numbers",
+    then generate a random number from that list, returning it to the user.
+    """)
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -84,8 +96,14 @@ def build_skill_md() -> str:
 
 def build_reference_md() -> str:
     """TODO 2: return the content of your skill's reference.md."""
-    raise NotImplementedError("TODO 2: see the comment block above")
-
+    return """
+    A special number is a natural number that meets the following criteria:
+    - It is greater than 2.
+    - It is less than 30.
+    - It is squarefree.
+    - The number 3 appears in its prime factorization.
+    - It does not have more than two distinct prime factors.
+    """
 
 # Write the skill to a scratch directory so it's discoverable through a
 # FilesystemBackend, the same mechanism the lab uses for python/m3/skills/.
@@ -108,8 +126,8 @@ print(f"Skill files written to: {_skill_dir}")
 # closely enough that the agent activates it.
 # ════════════════════════════════════════════════════════════════════════
 
-SYSTEM_PROMPT = """TODO 3: replace this with your own system prompt."""
-USER_QUESTION = "TODO 3: replace this with a question that should trigger your skill."
+SYSTEM_PROMPT = """You are a helpful assistant that can determine sets of numbers based on a given definition, and generate a random number from that set."""
+USER_QUESTION = "What's one of my special numbers?"
 
 agent = create_deep_agent(
     model=model,

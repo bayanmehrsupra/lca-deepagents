@@ -63,7 +63,18 @@ from models import model
 
 def build_turns() -> list[str]:
     """TODO 1: return your own list of user turns (at least 8)."""
-    raise NotImplementedError("TODO 1: see the comment block above")
+    return [
+        "My favourite video game is DotA 2",
+        "I am trying to get better at it",
+        "I usually play in the middle lane",
+        "I like to play proactively and aggressively",
+        "I try to communicate with my team and coordinate with them",
+        "I don't like it when my teammates are toxic and disrespectful",
+        "Sometimes, I get frustrated when we lose games that we should have won",
+        "I often watch replays of my games to see what I could have done better",
+        "I also like watching pro players to learn from the way they play",
+        "What was my favourite video game again?"
+    ]
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -80,7 +91,7 @@ def build_turns() -> list[str]:
 # gets compacted away before the next one lands, and the final recall fails.
 # ════════════════════════════════════════════════════════════════════════
 
-MAX_INPUT_TOKENS = None  # TODO 2: replace None with your chosen integer threshold
+MAX_INPUT_TOKENS = 4000  # TODO 2: replace None with your chosen integer threshold
 
 model.profile = {**model.profile, "max_input_tokens": MAX_INPUT_TOKENS}
 
