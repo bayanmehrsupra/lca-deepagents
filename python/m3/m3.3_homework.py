@@ -74,13 +74,21 @@ def memory_namespace(runtime):
 
 def build_seed_memory_a() -> str:
     """TODO 1: return CONTEXT_A's starting memory content."""
-    raise NotImplementedError("TODO 1: see the comment block above")
-
+    return """\
+    # Books to read
+    - The Ingenious Gentleman Don Quixote of La Mancha by Cervantes (about 80% done)
+    - The Prince by Machiavelli
+    - A Midsummer Night's Dream by Shakespeare
+    """
 
 def build_seed_memory_b() -> str:
     """TODO 1: return CONTEXT_B's starting memory content."""
-    raise NotImplementedError("TODO 1: see the comment block above")
-
+    return """\
+    # Books to read
+    - War and Peace by Tolstoy
+    - Gedanken und Erinnerungen by Bismarck
+    - The Merry Wives of Windsor by Shakespeare
+    """
 
 store.put(namespace_from_context(CONTEXT_A), store_memory_path, create_file_data(build_seed_memory_a()))
 store.put(namespace_from_context(CONTEXT_B), store_memory_path, create_file_data(build_seed_memory_b()))
@@ -111,9 +119,9 @@ agent = create_deep_agent(
 #   reflect B's own seed, not A's.
 # ════════════════════════════════════════════════════════════════════════
 
-RECALL_QUESTION = "TODO 2: replace with a question answerable from build_seed_memory_a() alone."
-REMEMBER_MESSAGE = "TODO 2: replace with a 'remember this' message introducing a new, distinctive fact under context A."
-LEAK_CHECK_QUESTION = "TODO 2: replace with the SAME question as RECALL_QUESTION."
+RECALL_QUESTION = "I want to get back into reading books. Where should I start?"
+REMEMBER_MESSAGE = "I finished reading Don Quixote a while ago."
+LEAK_CHECK_QUESTION = "I want to get back into reading books. Where should I start?"
 
 # 1. Context A recalls from its own seed.
 result_a1 = agent.invoke({"messages": [{"role": "user", "content": RECALL_QUESTION}]}, context=CONTEXT_A)
